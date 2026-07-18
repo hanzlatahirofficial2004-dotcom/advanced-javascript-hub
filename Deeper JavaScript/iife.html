@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIFE Demonstration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f0fc;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 450px;
+            margin: auto;
+        }
+        h2 { color: #6f42c1; }
+        .log-box {
+            background: #1e1e1e;
+            color: #a9ffb4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>IIFE (Self-Invoking)</h2>
+        <p>Check how variables inside an IIFE are completely isolated:</p>
+        <div id="output" class="log-box"></div>
+    </div>
+
+    <script>
+        const outputDiv = document.getElementById('output');
+        function log(text) {
+            outputDiv.innerHTML += text + "\n";
+        }
+
+        // 1. Global variable
+        const username = "Hanzla (Global)";
+
+        // 2. IIFE (Immediately Invoked Function Expression)
+        (function () {
+            // Iske andar likha gaya variable bilkul private hai
+            const username = "Tahir (Private inside IIFE)";
+            const secretToken = "ABC123XYZ";
+
+            log("🚀 IIFE automatically executed!");
+            log(`Inside IIFE: username = ${username}`);
+            log(`Inside IIFE: secretToken = ${secretToken}`);
+        })(); // <--- Yeh parenthesis ise foran call kar deta hai
+
+        // Checking scope outside IIFE
+        log(`\nOutside IIFE: username = ${username}`);
+
+        // try-catch block to show that IIFE variables cannot be leaked outside
+        try {
+            log(secretToken); 
+        } catch(e) {
+            log(`\n[ERROR]: Global scope cannot access IIFE private variable: "${e.message}"`);
+        }
+    </script>
+</body>
+</html>

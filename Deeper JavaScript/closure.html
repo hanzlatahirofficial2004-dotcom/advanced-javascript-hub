@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Closures in Action</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e3fafc;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            max-width: 400px;
+            margin: auto;
+        }
+        h2 { color: #0b7285; }
+        .counter-box {
+            margin: 20px 0;
+            padding: 10px;
+            background: #f1f3f5;
+            border-radius: 6px;
+        }
+        button {
+            background-color: #0c8599;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background-color: #0b7285; }
+        .count-val {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2b2b2b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Closure Bank Counter</h2>
+        <p>Each counter preserves its own private state.</p>
+        
+        <div class="counter-box">
+            <p>Counter 1 (Hanzla's Account)</p>
+            <div id="val-1" class="count-val">0</div>
+            <button id="btn-1">Deposit $10</button>
+        </div>
+
+        <div class="counter-box">
+            <p>Counter 2 (Savings Account)</p>
+            <div id="val-2" class="count-val">0</div>
+            <button id="btn-2">Deposit $50</button>
+        </div>
+    </div>
+
+    <script>
+        // Parent function jo closure banata hai
+        function createBankAccount(initialDeposit) {
+            let balance = initialDeposit; // Private variable (cannot be accessed directly from outside)
+
+            // Inner function returning with reference to parent's variable
+            return function(amount) {
+                balance += amount;
+                return balance;
+            };
+        }
+
+        // Do alag alag instances (environments) banaye hain
+        const depositToHanzla = createBankAccount(0);   // closure 1
+        const depositToSavings = createBankAccount(100); // closure 2
+
+        // DOM interactions
+        const val1 = document.getElementById('val-1');
+        const btn1 = document.getElementById('btn-1');
+        
+        const val2 = document.getElementById('val-2');
+        const btn2 = document.getElementById('btn-2');
+
+        // Setup Initial Display values
+        val1.textContent = `$${depositToHanzla(0)}`;
+        val2.textContent = `$${depositToSavings(0)}`;
+
+        // Click listeners
+        btn1.addEventListener('click', () => {
+            // Hanzla's balance closure update ho raha hai
+            val1.textContent = `$${depositToHanzla(10)}`;
+        });
+
+        btn2.addEventListener('click', () => {
+            // Savings balance closure update ho raha hai
+            val2.textContent = `$${depositToSavings(50)}`;
+        });
+    </script>
+</body>
+</html>

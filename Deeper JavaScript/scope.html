@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scope & Scope Chain</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 450px;
+            margin: auto;
+        }
+        h2 { color: #2c3e50; }
+        .output-box {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Scope Chain Demonstration</h2>
+        <p>Inspect the values captured from outer scopes:</p>
+        <div id="output" class="output-box"></div>
+    </div>
+
+    <script>
+        const outputDiv = document.getElementById('output');
+        function log(text) {
+            outputDiv.innerHTML += text + "\n";
+        }
+
+        // 1. Global Scope
+        const globalHero = "Spiderman";
+
+        function outerFunction() {
+            // 2. Function Scope (Outer)
+            const outerHero = "Batman";
+
+            function innerFunction() {
+                // 3. Inner Function Scope
+                const innerHero = "Ironman";
+
+                // Scope Chain: Yeh function inner, outer, aur global sabhi variables ko access kar sakta hai
+                log(`Inner Scope: I have access to ${innerHero}`);
+                log(`Outer Scope: I can also access ${outerHero}`);
+                log(`Global Scope: And I can access ${globalHero}`);
+            }
+
+            innerFunction();
+            
+            // Console check: Agar hum yahan innerHero access karein, toh error ayega
+            try {
+                log(innerHero); 
+            } catch(e) {
+                log(`\n[ERROR]: Parent cannot access child's variable: "${e.message}"`);
+            }
+        }
+
+        outerFunction();
+    </script>
+</body>
+</html>

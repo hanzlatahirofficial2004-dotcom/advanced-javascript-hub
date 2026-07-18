@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tricky Filter Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 450px;
+            margin: auto;
+        }
+        h2 { color: #007bff; }
+        .product-card {
+            border-left: 5px solid #28a745;
+            background: #f8f9fa;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Available High-Rated Electronics</h2>
+        <div id="products-container"></div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Laptop", category: "Electronics", stock: 5, details: { rating: 4.5 } },
+            { id: 2, name: "Shirt", category: "Apparel", stock: 10, details: { rating: 4.2 } },
+            { id: 3, name: "Phone", category: "Electronics", stock: 0, details: { rating: 4.8 } }, // Out of stock
+            { id: 4, name: "Headphones", category: "Electronics", stock: 3, details: { rating: 3.9 } }, // Low rating
+            { id: 5, name: "Keyboard", category: "Electronics", stock: 12, details: { rating: 4.6 } }
+        ];
+
+        // Tricky Filter: Multi-level criteria matching
+        const filteredProducts = products.filter(item => {
+            const isElectronics = item.category === "Electronics";
+            const isInStock = item.stock > 0;
+            const isHighRating = item.details && item.details.rating >= 4.0; // Safely check nested object
+
+            return isElectronics && isInStock && isHighRating;
+        });
+
+        // DOM Rendering
+        const container = document.getElementById("products-container");
+        filteredProducts.forEach(prod => {
+            const div = document.createElement("div");
+            div.className = "product-card";
+            div.innerHTML = `<strong>${prod.name}</strong> - Rating: ${prod.details.rating} <br> <small>Stock: ${prod.stock}</small>`;
+            container.appendChild(div);
+        });
+    </script>
+</body>
+</html>

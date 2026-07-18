@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic 4: HTTP Status Codes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f0fc;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-width: 480px;
+            margin: auto;
+            text-align: center;
+        }
+        h2 { color: #862e9c; border-bottom: 2px solid #862e9c; padding-bottom: 5px; }
+        .control-panel {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+        }
+        .btn-green { background-color: #2b8a3e; }
+        .btn-yellow { background-color: #e03131; }
+        .btn-purple { background-color: #495057; }
+        .status-output {
+            padding: 15px;
+            background: #f3f0fc;
+            font-family: monospace;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>HTTP Status Code Monitor</h2>
+        <p>Trigger API calls to test different status reactions:</p>
+        
+        <div class="control-panel">
+            <button class="btn-green" id="btn-200">Force Code 200 (OK)</button>
+            <button class="btn-yellow" id="btn-404">Force Code 404 (Not Found)</button>
+        </div>
+
+        <div id="status-output" class="status-output">System idle. Select a code trigger...</div>
+    </div>
+
+    <script>
+        const statusOutput = document.getElementById('status-output');
+
+        async function requestStatus(url, targetCode) {
+            statusOutput.innerHTML = `Sending API Request to target status code: ${targetCode}...\n`;
+            try {
+                const response = await fetch(url);
+
+                // Handling status code directly using response.status
+                statusOutput.innerHTML += `➔ Server returned Status Code: ${response.status}\n`;
+
+                if (response.status === 200) {
+                    statusOutput.innerHTML += `🎉 Success (200 OK): Request completed gracefully!`;
+                } else if (response.status === 404) {
+                    statusOutput.innerHTML += `⚠️ Client Error (404 Not Found): The page or resource you are looking for does not exist on the server.`;
+                }
+
+            } catch (e) {
+                statusOutput.innerHTML += `❌ Network crash! Could not contact server.`;
+            }
+        }
+
+        // Action binding with JSONPlaceholder simulated routes
+        document.getElementById('btn-200').addEventListener('click', () => {
+            requestStatus('https://jsonplaceholder.typicode.com/posts/1', '200 OK');
+        });
+
+        document.getElementById('btn-404').addEventListener('click', () => {
+            // Invalid route path to trigger 404 response
+            requestStatus('https://jsonplaceholder.typicode.com/invalid-route-endpoint-for-testing', '404 Not Found');
+        });
+    </script>
+</body>
+</html>

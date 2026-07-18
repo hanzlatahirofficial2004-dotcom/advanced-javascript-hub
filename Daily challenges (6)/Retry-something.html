@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fetch With Retry Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; margin-bottom: 15px; }
+        .log-box {
+            background-color: #1a202c;
+            color: #a0aec0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: left;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+            white-space: pre-line;
+        }
+        .success-text { color: #48bb78; font-weight: bold; }
+        .error-text { color: #f56565; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Challenge #3: Fetch With Retry</h2>
+        <p>Niche console logs dekho ke kaise pehli 2 tries fail hoti hain aur teesri try kamyab hoti hai:</p>
+        
+        <div id="log-output" class="log-box">Starting operation...<br></div>
+    </div>
+
+    <script>
+        var logOutput = document.getElementById("log-output");
+        var attemptsCounter = 0;
+
+        // Ek fake function jo pehli 2 dafa error dega aur teesri dafa data return karega
+        function fakeFetch(url) {
+            attemptsCounter++;
+            return new Promise(function(resolve, reject) {
+                setTimeout(function() {
+                    if (attemptsCounter < 3) {
+                        reject("Network Error / Server Timeout");
+                    } else {
+                        resolve({ status: 200, data: "Success! E-Commerce Parts Data Loaded." });
+                    }
+                }, 1000); // Har request 1 second legi
+            });
+        }
+
+        // --- CORE CORE RETRY LOGIC ---
+        async function fetchWithRetry(url, retries) {
+            for (let i = 1; i <= retries; i++) {
+                try {
+                    logOutput.innerHTML += `Attempt ${i}: Fetching data...<br>`;
+                    
+                    // Yahan hum fakeFetch use kar rahe hain test karne ke liye (Tum real mein fetch(url) likh sakte ho)
+                    const response = await fakeFetch(url);
+                    
+                    logOutput.innerHTML += `<span class="success-text">Attempt ${i}: Connected! Data received successfully.</span><br>`;
+                    return response; // Agar success ho jaye to yahin se data return ho jayega aur loop toot jayega
+                } catch (error) {
+                    logOutput.innerHTML += `<span class="error-text">Attempt ${i} Failed: ${error}</span><br><br>`;
+                    
+                    // Agar aakhri try bhi fail ho jaye to error throw kar do
+                    if (i === retries) {
+                        throw new Error(`All ${retries} attempts failed.`);
+                    }
+                }
+            }
+        }
+
+        // Challenge Run karein
+        fetchWithRetry("https://api.example.com/parts", 3)
+            .then(data => console.log("Final Output:", data))
+            .catch(err => console.error("Final Error:", err));
+    </script>
+
+</body>
+</html>

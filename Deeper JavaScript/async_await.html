@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async / Await Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f0fc;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 450px;
+            margin: auto;
+            text-align: center;
+        }
+        h2 { color: #862e9c; }
+        .steps {
+            background: #f3f0fc;
+            border-left: 5px solid #862e9c;
+            padding: 15px;
+            text-align: left;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            min-height: 120px;
+        }
+        button {
+            background-color: #862e9c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #7048e8; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Fetch User Post (Async/Await)</h2>
+        <p>Simulating API fetch sequence cleanly</p>
+        <div id="status-box" class="steps">Status: Idle</div>
+        <button id="fetch-btn">Fetch Data</button>
+    </div>
+
+    <script>
+        const statusBox = document.getElementById('status-box');
+        const fetchBtn = document.getElementById('fetch-btn');
+
+        function updateStatus(text) {
+            statusBox.innerHTML += `<br>➔ ${text}`;
+        }
+
+        // Faking an API Database fetch
+        function getUserDatabase() {
+            return new Promise((resolve) => {
+                setTimeout(() => resolve({ userId: 101, name: "Hanzla" }), 1500);
+            });
+        }
+
+        function getUserPost(userId) {
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    const errorOccured = false; // Isay true karke catch block test karein!
+                    if (!errorOccured) {
+                        resolve(`Post Title: "Deep JS Guide by Hanzla" (ID: ${userId})`);
+                    } else {
+                        reject("Server is down! Could not fetch post.");
+                    }
+                }, 1500);
+            });
+        }
+
+        // ASYNC FUNCTION (Allows the use of await)
+        async function runFetchingSequence() {
+            try {
+                statusBox.innerHTML = "Initiating network requests...";
+
+                // 1. Await User Fetch
+                updateStatus("Requesting user profile...");
+                const user = await getUserDatabase(); // It waits here for 1.5 seconds without blocking browser thread!
+                updateStatus(`User found: ${user.name}`);
+
+                // 2. Await Post Fetch
+                updateStatus("Requesting user's latest post...");
+                const post = await getUserPost(user.userId); // It waits here for another 1.5 seconds
+                updateStatus(`Success: ${post}`);
+
+            } catch (error) {
+                // Any error during the await calls lands here
+                updateStatus(`<span style="color: red;">❌ Catch Error: ${error}</span>`);
+            }
+        }
+
+        // Button Listener
+        fetchBtn.addEventListener('click', () => {
+            runFetchingSequence();
+        });
+    </script>
+</body>
+</html>

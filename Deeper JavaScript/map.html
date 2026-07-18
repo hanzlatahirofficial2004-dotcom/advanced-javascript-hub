@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tricky Map Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: auto;
+        }
+        h2 { color: #333; }
+        ul { list-style: none; padding: 0; }
+        li {
+            padding: 10px;
+            background: #e9ecef;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Users List (Using Map)</h2>
+        <ul id="user-list"></ul>
+    </div>
+
+    <script>
+        // API jaisa raw data (kuch objects incomplete hain)
+        const rawUsers = [
+            { firstName: "Hanzla", lastName: "Tahir" },
+            { firstName: "Ali", lastName: "" },          // Last name missing
+            { lastName: "Ahmed" },                      // First name missing
+            { firstName: "Zain", lastName: "Khan" }
+        ];
+
+        // Tricky Map: Missing data ko handle karna
+        const formattedUsers = rawUsers.map(user => {
+            const fName = user.firstName ? user.firstName.trim() : "Anonymous";
+            const lName = user.lastName ? user.lastName.trim() : "";
+            
+            // Agar dono khali hain ya last name nahi hai toh clean output dena
+            const fullName = `${fName} ${lName}`.trim();
+            return fullName;
+        });
+
+        // DOM mein render karna
+        const ul = document.getElementById("user-list");
+        formattedUsers.forEach(user => {
+            const li = document.createElement("li");
+            li.textContent = user;
+            ul.appendChild(li);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Try-Catch Graceful Error Handling</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            max-width: 450px;
+            margin: auto;
+            text-align: center;
+        }
+        h2 { color: #dc3545; }
+        textarea {
+            width: 100%;
+            height: 80px;
+            margin: 10px 0;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .output {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f1f3f5;
+            border-radius: 5px;
+            font-weight: bold;
+            min-height: 40px;
+        }
+        .success { color: #2b8a3e; background: #ebfbee; }
+        .error { color: #c92a2a; background: #fff5f5; }
+        button {
+            background-color: #495057;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #343a40; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>JSON Parser (Safe Zone)</h2>
+        <p>Type invalid JSON (e.g., miss a quote or bracket) to trigger an error:</p>
+        <textarea id="json-input">{"name": "Hanzla", "role": "Developer"}</textarea>
+        <button id="parse-btn">Parse JSON</button>
+        <div id="output-box" class="output">Output will appear here...</div>
+    </div>
+
+    <script>
+        const jsonInput = document.getElementById('json-input');
+        const parseBtn = document.getElementById('parse-btn');
+        const outputBox = document.getElementById('output-box');
+
+        parseBtn.addEventListener('click', () => {
+            outputBox.className = "output"; // Reset classes
+            
+            try {
+                outputBox.innerHTML = "Attempting to parse...<br>";
+                
+                // Agar input text invalid JSON hua, toh JSON.parse direct error throw karega
+                const parsedData = JSON.parse(jsonInput.value);
+                
+                // Agar error nahi aya, toh ye line chalegi
+                outputBox.innerHTML += `🎉 Success! Welcome, ${parsedData.name || "Guest"}`;
+                outputBox.classList.add('success');
+
+            } catch (error) {
+                // Agar error aya, toh control seedha yahan jump karega
+                outputBox.innerHTML += `❌ Error Handled: "${error.message}"`;
+                outputBox.classList.add('error');
+
+            } finally {
+                // Yeh block hamesha chalega
+                outputBox.innerHTML += "<br><small style='color:gray;'>[System cleanup: Parse attempt finished]</small>";
+            }
+        });
+    </script>
+</body>
+</html>

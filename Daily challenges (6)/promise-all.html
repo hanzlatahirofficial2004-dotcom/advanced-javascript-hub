@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Promise.all Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; margin-bottom: 15px; }
+        .box {
+            background-color: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            text-align: left;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+        .success-box { border-left: 5px solid #38a169; color: #2f855a; }
+        .error-box { border-left: 5px solid #e53e3e; color: #c53030; }
+        button {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #2b6cb0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Challenge #6: Custom Promise.all()</h2>
+        <p>Niche diye gaye buttons par click karke dono scenarios ko live test karo:</p>
+        
+        <button onclick="runSuccessScenario()">1. Test All Success</button>
+        <button onclick="runFailureScenario()" style="background-color: #e53e3e;">2. Test With One Failure</button>
+        
+        <p><strong>Execution Status & Output:</strong></p>
+        <div id="output" class="box">Kisi ek button par click karke test chalao...</div>
+    </div>
+
+    <script>
+        var outputDiv = document.getElementById("output");
+
+        // --- CORE CUSTOM PROMISE.ALL LOGIC ---
+        function myPromiseAll(promisesArray) {
+            return new Promise(function(resolve, reject) {
+                // Agar array khali ho to foran khali array ke sath resolve kar do
+                if (promisesArray.length === 0) {
+                    resolve([]);
+                    return;
+                }
+
+                var results = [];      // Saare successful results store karne ke liye
+                var completedCount = 0; // Track rakhne ke liye ke kitne promises mukammal ho gaye
+
+                // Array ke har promise par loop chalayein
+                for (var i = 0; i < promisesArray.length; i++) {
+                    // Let ka use zaroori hai taake closure mein sahi index 'i' barqarar rahe
+                    let index = i; 
+                    
+                    // Promise.resolve use karne ka faida yeh hai ke agar array mein koi normal value (non-promise) ho, to yeh usay bhi handle kar leta hai
+                    Promise.resolve(promisesArray[index])
+                        .then(function(value) {
+                            results[index] = value; // Sahi index par result store karo (taake order maintain rahe)
+                            completedCount++;       // Ek kaam khatam hua, counter barhao
+
+                            // Agar saare promises successfully poore ho chuke hain
+                            if (completedCount === promisesArray.length) {
+                                resolve(results); // Final array bhej do
+                            }
+                        })
+                        .catch(function(error) {
+                            // Agar EK BHI fail hua, to poora myPromiseAll yahin se foran fail (reject) ho jayega
+                            reject(error);
+                        });
+                }
+            });
+        }
+
+        // --- FAKE ASYNC TASKS FOR TESTING ---
+        function createTask(data, delay, shouldFail) {
+            return new Promise(function(resolve, reject) {
+                setTimeout(function() {
+                    if (shouldFail) {
+                        reject("Error: Task Failed!");
+                    } else {
+                        resolve(data);
+                    }
+                }, delay);
+            });
+        }
+
+        // SCENARIO 1: Jab saare promises chal jayenge
+        function runSuccessScenario() {
+            outputDiv.className = "box";
+            outputDiv.innerText = "Running Success Scenario (Waiting for all tasks to finish)...";
+            
+            var task1 = createTask("Data 1 (Fast)", 1000, false);
+            var task2 = createTask("Data 2 (Slow)", 2500, false);
+            var task3 = "Direct Value (No Delay)"; // Non-promise test
+
+            myPromiseAll([task1, task2, task3])
+                .then(function(allResults) {
+                    outputDiv.className = "box success-box";
+                    outputDiv.innerText = "Success!\nReturned Array: " + JSON.stringify(allResults);
+                })
+                .catch(function(err) {
+                    outputDiv.className = "box error-box";
+                    outputDiv.innerText = err;
+                });
+        }
+
+        // SCENARIO 2: Jab koi ek promise fail ho jaye
+        function runFailureScenario() {
+            outputDiv.className = "box";
+            outputDiv.innerText = "Running Failure Scenario (Task 2 will fail in 1.5s)...";
+
+            var task1 = createTask("Data 1", 1000, false);
+            var task2 = createTask("Data 2 Failed", 1500, true); // Yeh intentionally fail hoga
+            var task3 = createTask("Data 3", 3000, false);
+
+            myPromiseAll([task1, task2, task3])
+                .then(function(allResults) {
+                    outputDiv.className = "box success-box";
+                    outputDiv.innerText = JSON.stringify(allResults);
+                })
+                .catch(function(err) {
+                    // Yeh foran chal jayega jaise hi task 2 fail hoga, task 3 ka wait nahi karega
+                    outputDiv.className = "box error-box";
+                    outputDiv.innerText = "Rejected Immediately!\nReason: " + err;
+                });
+        }
+    </script>
+
+</body>
+</html>

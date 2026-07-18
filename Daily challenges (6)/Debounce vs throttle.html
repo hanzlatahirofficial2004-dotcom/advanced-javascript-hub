@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debounce vs Throttle Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            height: 2000px; /* Taa ke hum achi tarah scroll kar sakein */
+        }
+        .container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+        h2 { color: #2c3e50; margin-bottom: 5px; }
+        p { color: #7f8c8d; font-size: 14px; margin-top: 0; }
+        .counter-box {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .counter {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            width: 28%;
+            font-weight: bold;
+        }
+        .normal { border-top: 4px solid #e53e3e; color: #e53e3e; }
+        .debounced { border-top: 4px solid #3182ce; color: #3182ce; }
+        .throttled { border-top: 4px solid #38a169; color: #38a169; }
+        .info-note {
+            margin-top: 20px;
+            background: #fffaf0;
+            border: 1px solid #feebc8;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #dd6b20;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Debounce vs Throttle</h2>
+        <p>Mouse ko lagatar niche/upar scroll karo aur counters ko dekho!</p>
+        
+        <div class="counter-box">
+            <div class="counter normal">
+                Normal Scroll<br>
+                <span id="normal-count">0</span>
+            </div>
+            <div class="counter debounced">
+                Debounced (500ms)<br>
+                <span id="debounce-count">0</span>
+            </div>
+            <div class="counter throttled">
+                Throttled (200ms)<br>
+                <span id="throttle-count">0</span>
+            </div>
+        </div>
+
+        <div class="info-note">
+            <strong>Live Test:</strong> Jab tak tum scroll karte rahoge, <b>Throttle</b> har 200ms baad fire hota rahega, lekin <b>Debounce</b> tab tak ruka rahega jab tak tum scroll karna poori tarah rok nahi detay!
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        var normalCountSpan = document.getElementById('normal-count');
+        var debounceCountSpan = document.getElementById('debounce-count');
+        var throttleCountSpan = document.getElementById('throttle-count');
+
+        var normalCount = 0;
+        var debounceCount = 0;
+        var throttleCount = 0;
+
+        // 1. CUSTOM DEBOUNCE FUNCTION
+        function myDebounce(callback, delay) {
+            var timer;
+            return function() {
+                var context = this;
+                var args = arguments;
+                clearTimeout(timer); // Purana timer cancel karo agar user ne dobara action kiya
+                timer = setTimeout(function() {
+                    callback.apply(context, args);
+                }, delay);
+            };
+        }
+
+        // 2. CUSTOM THROTTLE FUNCTION
+        function myThrottle(callback, limit) {
+            var inThrottle = false;
+            return function() {
+                var context = this;
+                var args = arguments;
+                if (!inThrottle) {
+                    callback.apply(context, args);
+                    inThrottle = true;
+                    setTimeout(function() {
+                        inThrottle = false; // Limit time guzarne ke baad rasta kholo
+                    }, limit);
+                }
+            };
+        }
+
+        // Event Handlers
+        function handleNormalScroll() {
+            normalCount++;
+            normalCountSpan.innerText = normalCount;
+        }
+
+        function handleDebounceScroll() {
+            debounceCount++;
+            debounceCountSpan.innerText = debounceCount;
+        }
+
+        function handleThrottleScroll() {
+            throttleCount++;
+            throttleCountSpan.innerText = throttleCount;
+        }
+
+        // Attach event listeners to window scroll
+        window.addEventListener('scroll', handleNormalScroll);
+        window.addEventListener('scroll', myDebounce(handleDebounceScroll, 500));
+        window.addEventListener('scroll', myThrottle(handleThrottleScroll, 200));
+    </script>
+
+</body>
+</html>

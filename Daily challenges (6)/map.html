@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Map Function Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .box {
+            background-color: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b6cb0;
+            margin: 15px 0;
+            border-left: 5px solid #3182ce;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Challenge #1: Custom myMap</h1>
+        <p>Input Array: <span style="color: #e53e3e; font-weight: bold;">[1, 2, 3]</span></p>
+        
+        <p>Output Result (On Screen):</p>
+        <div id="output" class="box">Calculating...</div>
+
+        <p style="font-size: 14px; color: #4a5568;">
+            (Right click karke Inspect -> Console mein bhi output check kar sakte ho!)
+        </p>
+    </div>
+
+    <script>
+        // Custom map function ki core logic
+        function myMap(arr, callback) {
+            var result = [];
+            for (var i = 0; i < arr.length; i++) {
+                result.push(callback(arr[i]));
+            }
+            return result;
+        }
+
+        // Test Case run karna
+        var finalResult = myMap([1, 2, 3], function(x) { 
+            return x * 2; 
+        });
+
+        // Output ko screen par show karna
+        document.getElementById("output").innerText = JSON.stringify(finalResult);
+
+        // Output ko Console mein bhi print karna
+        console.log("Custom myMap Output:", finalResult);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic 2: JSON Stringify & Parse</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff9db;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: auto;
+        }
+        h2 { color: #f08c00; border-bottom: 2px solid #f08c00; padding-bottom: 5px; }
+        .input-group {
+            margin-bottom: 10px;
+        }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button {
+            background-color: #f08c00;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        .terminal {
+            background: #2b2b2b;
+            color: #fff;
+            padding: 12px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>JSON Serialization Engine</h2>
+        <div class="input-group">
+            <label>Full Name:</label>
+            <input type="text" id="user-name" value="Hanzla Tahir">
+        </div>
+        <div class="input-group">
+            <label>Role:</label>
+            <input type="text" id="user-role" value="Software Developer">
+        </div>
+
+        <button id="stringify-btn">1. Object to JSON String (Stringify)</button>
+        <button id="parse-btn" disabled>2. String to JS Object (Parse)</button>
+
+        <div class="terminal" id="terminal-box">Output logs will appear here...</div>
+    </div>
+
+    <script>
+        const stringifyBtn = document.getElementById('stringify-btn');
+        const parseBtn = document.getElementById('parse-btn');
+        const terminalBox = document.getElementById('terminal-box');
+
+        let tempJSONString = ""; // Raw JSON placeholder
+
+        // 1. STRINGIFY (Sending Ready State)
+        stringifyBtn.addEventListener('click', () => {
+            const userObj = {
+                name: document.getElementById('user-name').value,
+                role: document.getElementById('user-role').value,
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            // Converting JS Object to a raw string representation (Double quotes keys)
+            tempJSONString = JSON.stringify(userObj, null, 4);
+
+            terminalBox.innerHTML = `⚙️ JS Object serialized into JSON String:\n\n${tempJSONString}`;
+            parseBtn.disabled = false; // Enable parsing action now
+        });
+
+        // 2. PARSE (Receiving Ready State)
+        parseBtn.addEventListener('click', () => {
+            // Converting raw JSON string back to live JS Object
+            const parsedObj = JSON.parse(tempJSONString);
+
+            terminalBox.innerHTML = `✅ JSON String parsed back to live Object!\n\n`;
+            terminalBox.innerHTML += `Accessible Data fields:\n`;
+            terminalBox.innerHTML += `➔ name: ${parsedObj.name}\n`;
+            terminalBox.innerHTML += `➔ role: ${parsedObj.role}\n`;
+            terminalBox.innerHTML += `➔ timestamp: ${parsedObj.timestamp}`;
+        });
+    </script>
+</body>
+</html>

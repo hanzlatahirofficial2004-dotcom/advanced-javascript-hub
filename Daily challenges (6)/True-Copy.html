@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Copy Object Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; margin-bottom: 15px; }
+        .box {
+            background-color: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            text-align: left;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+        .original-box { border-left: 5px solid #e53e3e; color: #c53030; }
+        .copy-box { border-left: 5px solid #38a169; color: #2f855a; }
+        .info-note {
+            background-color: #ebf8ff;
+            border: 1px solid #bee3f8;
+            color: #2b6cb0;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Challenge #5: True Deep Copy of an Object</h2>
+        <p>Humne Copy Object ke andar changes kiye hain. Niche dekho ke Original Object bilkul mehfooz hai ya nahi:</p>
+        
+        <p><strong>Original Object (Should NOT change):</strong></p>
+        <div id="original-output" class="box original-box">Loading...</div>
+        
+        <p><strong>Modified Copy Object (Should change):</strong></p>
+        <div id="copy-output" class="box copy-box">Loading...</div>
+
+        <div class="info-note">
+            <strong>Proof:</strong> Humne copy ke andar engine aur features ko change kiya, par original motorcycle data waisa ka waisa hi raha!
+        </div>
+    </div>
+
+    <script>
+        // --- CORE DEEP COPY LOGIC (Using Recursion) ---
+        function deepCopy(obj) {
+            // Base Case: Agar data object nahi hai (yaani string, number, null hai), to usay waisa hi return kar do
+            if (obj === null || typeof obj !== 'object') {
+                return obj;
+            }
+
+            // Agar data Array hai, to naya khali array banao, warna naya khali object banao
+            var copy = Array.isArray(obj) ? [] : {};
+
+            // Object ki saari keys/properties par loop chalayein
+            for (var key in obj) {
+                if (obj.hasOwnProperty(key)) {
+                    // RECURSION: Har andar wali cheez ko dobara deepCopy mein bhejain taake nested objects bhi clone ho sakein
+                    copy[key] = deepCopy(obj[key]);
+                }
+            }
+
+            return copy;
+        }
+
+        // Test Data: Ek complex nested object
+        var originalMotorcycle = {
+            brand: "Honda",
+            model: "CG 125",
+            specs: {
+                engine: "125cc",
+                colors: ["Red", "Black"]
+            }
+        };
+
+        // True copy banayein
+        var copiedMotorcycle = deepCopy(originalMotorcycle);
+
+        // Ab Copy wale object ke andar gehri changes karte hain verify karne ke liye
+        copiedMotorcycle.model = "CG 125 Self Start";
+        copiedMotorcycle.specs.engine = "150cc Tuning"; // Nested property change ki
+        copiedMotorcycle.specs.colors.push("Blue");     // Nested array change kiya
+
+        // UI par dono ko print karke farq dekhte hain
+        document.getElementById("original-output").innerText = JSON.stringify(originalMotorcycle, null, 2);
+        document.getElementById("copy-output").innerText = JSON.stringify(copiedMotorcycle, null, 2);
+
+        // Console logs
+        console.log("Original:", originalMotorcycle);
+        console.log("Copy:", copiedMotorcycle);
+    </script>
+
+</body>
+</html>

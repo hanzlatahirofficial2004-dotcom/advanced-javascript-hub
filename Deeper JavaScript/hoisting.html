@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoisting Demystified</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fdf6e3;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: auto;
+        }
+        h2 { color: #b58900; }
+        .log-line {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+        }
+        .error { color: #dc3545; }
+        .success { color: #28a745; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Hoisting & TDZ Test</h2>
+        <div id="logs"></div>
+    </div>
+
+    <script>
+        const logsDiv = document.getElementById('logs');
+        function printLog(text, className = "") {
+            const p = document.createElement('p');
+            p.className = `log-line ${className}`;
+            p.textContent = text;
+            logsDiv.appendChild(p);
+        }
+
+        // 1. Function Hoisting (Works perfectly)
+        printLog(sayHello(), "success"); // Pehle call kiya, niche declare hai!
+
+        function sayHello() {
+            return "👋 Hello! I am a Hoisted Function!";
+        }
+
+        // 2. var Hoisting (Returns undefined, no crash)
+        printLog(`var value before initialization: ${myVar}`); // undefined
+        var myVar = "I am var!";
+
+        // 3. let/const Hoisting & Temporal Dead Zone (Crashes if accessed)
+        try {
+            printLog(`let value before: ${myLet}`); // This will throw error!
+        } catch(e) {
+            printLog(`[TDZ ERROR]: ${e.message}`, "error");
+        }
+
+        let myLet = "I am safe now!";
+        printLog(`let value after initialization: ${myLet}`, "success");
+    </script>
+</body>
+</html>

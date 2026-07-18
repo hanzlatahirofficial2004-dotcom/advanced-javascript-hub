@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group By Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; margin-bottom: 15px; }
+        .box {
+            background-color: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            text-align: left;
+            color: #2b6cb0;
+            margin: 15px 0;
+            border-left: 5px solid #3182ce;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Challenge #4: Group Items By Shared Value</h2>
+        <p><strong>Original Input:</strong></p>
+        <div class="box" style="color: #4a5568;">[
+  { name: "Ali", dept: "Sales" },
+  { name: "Sara", dept: "Tech" }
+]</div>
+        
+        <p><strong>Grouped Output:</strong></p>
+        <div id="output" class="box">Grouping...</div>
+    </div>
+
+    <script>
+        // --- CORE GROUP BY LOGIC ---
+        function groupBy(array, key) {
+            var result = {};
+            
+            for (var i = 0; i < array.length; i++) {
+                var item = array[i];
+                var groupName = item[key]; // E.g., "Sales" ya "Tech"
+                
+                // Agar yeh group pehle se result mein nahi bana, to naya khali array banao
+                if (!result[groupName]) {
+                    result[groupName] = [];
+                }
+                
+                // Us group ke array mein sirf naam ko push karo (jaisa tumne test case mein bataya)
+                result[groupName].push(item.name);
+            }
+            
+            return result;
+        }
+
+        // Test Data (Jo tumne diya tha)
+        var employees = [
+            { name: "Ali", dept: "Sales" },
+            { name: "Sara", dept: "Tech" }
+        ];
+
+        // Function run karein
+        var groupedData = groupBy(employees, 'dept');
+
+        // Output ko screen par show karna
+        document.getElementById("output").innerText = JSON.stringify(groupedData, null, 2);
+
+        // Console mein bhi check karein
+        console.log("Grouped Data:", groupedData);
+    </script>
+
+</body>
+</html>
